@@ -53,12 +53,12 @@ select,input{width:100%;background:#21131b;color:#fff2d5;margin:6px 0 12px}label
 <p class="muted">Free prototype preview. No payment is collected, nothing is charged.</p>
 <hr style="border-color:#78423c">
 <p><b>Want a premium personalized card later?</b><br><small>Register your interest — free, no payment, no account. We only count interest to decide whether to build it.</small></p>
-<label for="email">Email (optional, stored only on this device unless you send it)</label>
+<label for="email">Email (optional — sent to us only if you register interest, so we can notify you)</label>
 <input id="email" type="email" maxlength="80" placeholder="you@example.com">
 <div class="actions"><button id="intent">I'm interested</button><button id="intentmail" class="secondary">Send interest by email</button></div>
 <p id="intentstatus" class="muted" role="status"></p></div></section>
 <section><h2>Your activity on this device</h2><div id="stats"></div>
-<small>Free local counters only — no tracking, no data leaves your device. Aggregate analytics are not connected yet.</small></section>
+<small>Activity counters stay on this device. Only an interest registration you submit is sent to us by email.</small></section>
 <footer>For cultural entertainment only. No prediction or financial advice. No payment or account required.</footer></main>
 <script>
 const animals=['Rat','Ox','Tiger','Rabbit','Dragon','Snake','Horse','Goat','Monkey','Rooster','Dog','Pig'];
@@ -151,9 +151,17 @@ else if(navigator.clipboard){await navigator.clipboard.writeText(cardText());$('
 else{$('status').textContent='Sharing unavailable here. Save the card instead.'}bump('shares')}catch(e){$('status').textContent='Sharing cancelled or unavailable.'}};
 $('premium').onclick=()=>{$('preview').hidden=!$('preview').hidden};
 $('personal').onclick=()=>{card.name=$('name').value.trim();render();bump('previews');$('status').textContent='Personalized free preview generated.'};
-$('intent').onclick=()=>{bump('intents');try{let list=JSON.parse(localStorage.getItem('gow_intents')||'[]');
-list.push({email:$('email').value.trim(),at:new Date().toISOString()});localStorage.setItem('gow_intents',JSON.stringify(list))}catch(e){}
-$('intentstatus').textContent='Thanks! Interest registered on this device ('+stats.intents+' total here). No payment taken.'};
+$('intent').onclick=async()=>{const btn=$('intent');
+if(localStorage.getItem('gow_intent_sent')){$('intentstatus').textContent='Thanks! Your interest is already registered. No payment taken.';return}
+btn.disabled=true;$('intentstatus').textContent='Registering…';
+try{const r=await fetch('https://formsubmit.co/ajax/hiblueskysky@gmail.com',{method:'POST',
+headers:{'Content-Type':'application/json','Accept':'application/json'},
+body:JSON.stringify({email:$('email').value.trim()||'not provided',interest:'Premium personalized God of Wealth blessing card',source:'god-of-wealth-v1',_subject:'God of Wealth premium card interest',_captcha:'false',_honey:''})});
+const d=await r.json().catch(()=>({}));
+if(!r.ok||String(d.success)!=='true')throw new Error(d.message||'submit failed');
+bump('intents');try{localStorage.setItem('gow_intent_sent','1')}catch(e){}
+$('intentstatus').textContent='Thanks! Interest registered. No payment taken.';
+}catch(e){btn.disabled=false;$('intentstatus').textContent='Registration did not go through — please use “Send interest by email” instead.'}};
 $('intentmail').onclick=()=>{bump('intents');location.href='mailto:hiblueskysky@gmail.com?subject='
 +encodeURIComponent('God of Wealth premium card interest')+'&body='
 +encodeURIComponent('I am interested in a premium personalized blessing card. (Free interest registration, no payment.)')};
