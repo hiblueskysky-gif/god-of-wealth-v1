@@ -1,15 +1,160 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>God of Wealth · Fortune Cards</title><style>
-*{box-sizing:border-box}body{margin:0;background:#190e14;color:#fff2d5;font:16px system-ui,sans-serif}main{max-width:640px;margin:auto;padding:24px 18px 40px}header{text-align:center}h1{font: bold 38px Georgia,serif;color:#ffcf75;margin:8px 0}h2{font-size:21px;color:#ffd58a}p{line-height:1.5}small,.muted{color:#d7bdad}section{background:#331922;border:1px solid #78423c;border-radius:18px;padding:18px;margin:16px 0}button,select,input{font:inherit;border-radius:12px;padding:12px;border:1px solid #a76d47}button{cursor:pointer;background:#f5bf64;color:#351719;font-weight:700}button:disabled{opacity:.5;cursor:default}select,input{width:100%;background:#21131b;color:#fff2d5;margin:6px 0 12px}label{display:block}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.choice{background:#49232a;color:#ffe4a8;padding:12px 4px}.choice[aria-pressed=true]{outline:2px solid #ffcf75;background:#79392e}.card{background:linear-gradient(145deg,#8e201e,#49151d);border:2px solid #efbc64;border-radius:20px;text-align:center;padding:24px 16px;box-shadow:inset 0 0 0 5px #641e22}.seal{font-size:44px;color:#ffda83}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}.secondary{background:transparent;color:#ffda98}footer{text-align:center;font-size:12px;color:#c7aea4}#result[hidden],#preview[hidden]{display:none}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid white;outline-offset:2px}
-</style><main><header><div class="seal">福</div><h1>God of Wealth</h1><p>Choose a guardian. Draw a cultural blessing.</p></header>
-<section><h2>1. Your Chinese zodiac</h2><label for="z">Select your animal</label><select id="z"></select><small>Born near Lunar New Year? Your zodiac may differ from your birth year.</small><h2>2. Choose a guardian</h2><div class="choices" id="guardians"></div><h2>3. Draw your card</h2><button id="draw" style="width:100%">Draw a blessing</button></section>
-<section id="result" hidden aria-live="polite"><div class="card"><div class="seal">福</div><small id="tag"></small><h2 id="headline"></h2><p id="blessing"></p><small>Chinese Fortune · Cultural entertainment</small></div><div class="actions"><button id="save">Save card</button><button id="share" class="secondary">Share</button></div><p id="status" class="muted" role="status"></p><button id="premium" class="secondary" style="width:100%">Preview personalized card</button><div id="preview" hidden><label for="name">Display name (optional)</label><input id="name" maxlength="24" placeholder="Your name"><button id="personal" style="width:100%">Generate preview</button><p class="muted">Free prototype preview. No payment is collected.</p></div></section><footer>For cultural entertainment only. No prediction or financial advice. No payment or account required.</footer></main>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>God of Wealth · Fortune Cards</title>
+<meta name="description" content="Shake the fortune sticks and draw a Chinese cultural blessing card. Free, for entertainment.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#190e14;color:#fff2d5;font:16px system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:24px 18px 40px}header{text-align:center}
+h1{font:bold 38px Georgia,serif;color:#ffcf75;margin:8px 0}h2{font-size:21px;color:#ffd58a}p{line-height:1.5}
+small,.muted{color:#d7bdad}section{background:#331922;border:1px solid #78423c;border-radius:18px;padding:18px;margin:16px 0}
+button,select,input{font:inherit;border-radius:12px;padding:12px;border:1px solid #a76d47}
+button{cursor:pointer;background:#f5bf64;color:#351719;font-weight:700}button:disabled{opacity:.5}
+select,input{width:100%;background:#21131b;color:#fff2d5;margin:6px 0 12px}label{display:block}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.choice{background:#49232a;color:#ffe4a8;padding:12px 4px}
+.choice[aria-pressed=true]{outline:2px solid #ffcf75;background:#79392e}
+.card{background:linear-gradient(145deg,#8e201e,#49151d);border:2px solid #efbc64;border-radius:20px;text-align:center;padding:24px 16px;box-shadow:inset 0 0 0 5px #641e22}
+.seal{font-size:44px;color:#ffda83}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}
+.secondary{background:transparent;color:#ffda98}footer{text-align:center;font-size:12px;color:#c7aea4}
+#result[hidden],#preview[hidden]{display:none}
+#stage{text-align:center}#tube{position:relative;width:150px;height:190px;margin:34px auto 10px}
+#sticks{position:absolute;left:50%;bottom:64px;width:110px;height:130px;transform:translateX(-50%)}
+.stick{position:absolute;bottom:0;width:7px;border-radius:4px;background:linear-gradient(#e8c07a,#b9823f);transform-origin:50% 100%}
+.stick::after{content:"";position:absolute;top:0;left:0;width:7px;height:22px;border-radius:4px;background:#c62f2f}
+#cup{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:124px;height:96px;background:linear-gradient(160deg,#8e201e,#57161d);border:3px solid #efbc64;border-radius:10px 10px 26px 26px;display:flex;align-items:center;justify-content:center;font-size:40px;color:#ffda83;z-index:2}
+#flystick{position:absolute;left:50%;bottom:70px;width:8px;height:126px;margin-left:-4px;border-radius:4px;background:linear-gradient(#f3d193,#b9823f);opacity:0;z-index:3}
+#flystick::after{content:"";position:absolute;top:0;left:0;width:8px;height:24px;border-radius:4px;background:#e23b3b}
+.shaking #tube{animation:tubeshake .12s linear infinite}
+.shaking .stick{animation:stickrattle .14s linear infinite alternate}
+@keyframes tubeshake{0%{transform:rotate(-3deg) translateX(-3px)}50%{transform:rotate(3deg) translateY(-4px)}100%{transform:rotate(-3deg) translateX(3px)}}
+@keyframes stickrattle{from{margin-bottom:0}to{margin-bottom:14px}}
+.flying #flystick{animation:flyout 1s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes flyout{0%{opacity:1;transform:translateY(0) rotate(0)}55%{opacity:1;transform:translateY(-150px) rotate(24deg)}100%{opacity:1;transform:translateY(-96px) rotate(58deg)}}
+#shakemsg{min-height:24px;color:#ffd58a;font-weight:700}
+#stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:13px;color:#d7bdad}#stats b{color:#ffcf75}
+</style>
+<main>
+<header><div class="seal">福</div><h1>God of Wealth</h1><p>Shake the fortune sticks. Draw a cultural blessing.</p></header>
+<section><h2>1. Your Chinese zodiac</h2>
+<label for="z">Select your animal</label><select id="z"></select>
+<small>Born near Lunar New Year? Your zodiac may differ from your birth year.</small>
+<h2>2. Choose a guardian</h2><div class="choices" id="guardians"></div>
+<h2>3. Shake &amp; draw</h2>
+<div id="stage"><div id="tube"><div id="sticks"></div><div id="flystick"></div><div id="cup">福</div></div>
+<p id="shakemsg" role="status"></p></div>
+<button id="draw" style="width:100%">Shake the sticks 🎋</button></section>
+<section id="result" hidden aria-live="polite">
+<div class="card"><div class="seal">福</div><small id="tag"></small><h2 id="headline"></h2><p id="blessing"></p>
+<small>Chinese Fortune · Cultural entertainment</small></div>
+<div class="actions"><button id="save">Save card</button><button id="share" class="secondary">Share</button><button id="again" class="secondary">Draw again</button></div>
+<p id="status" class="muted" role="status"></p>
+<button id="premium" class="secondary" style="width:100%">Preview personalized card (free)</button>
+<div id="preview" hidden>
+<label for="name">Display name (optional)</label><input id="name" maxlength="24" placeholder="Your name">
+<button id="personal" style="width:100%">Generate free preview</button>
+<p class="muted">Free prototype preview. No payment is collected, nothing is charged.</p>
+<hr style="border-color:#78423c">
+<p><b>Want a premium personalized card later?</b><br><small>Register your interest — free, no payment, no account. We only count interest to decide whether to build it.</small></p>
+<label for="email">Email (optional, stored only on this device unless you send it)</label>
+<input id="email" type="email" maxlength="80" placeholder="you@example.com">
+<div class="actions"><button id="intent">I'm interested</button><button id="intentmail" class="secondary">Send interest by email</button></div>
+<p id="intentstatus" class="muted" role="status"></p></div></section>
+<section><h2>Your activity on this device</h2><div id="stats"></div>
+<small>Free local counters only — no tracking, no data leaves your device. Aggregate analytics are not connected yet.</small></section>
+<footer>For cultural entertainment only. No prediction or financial advice. No payment or account required.</footer></main>
 <script>
-const animals=['Rat','Ox','Tiger','Rabbit','Dragon','Snake','Horse','Goat','Monkey','Rooster','Dog','Pig'];const guardians=['Zhao Gongming','Guan Yu','Bi Gan'];const lines=[['Steady progress','May patience and steady effort bring new opportunities.'],['Open doors','May new connections and fresh ideas brighten your path.'],['A generous heart','May kindness return to you in unexpected ways.'],['Clear vision','May you find clarity and confidence in your next chapter.'],['A joyful season','May your home be filled with warmth and good company.'],['Creative spark','May inspiration help you build something meaningful.']];const $=id=>document.getElementById(id);let guardian=0,card=null;animals.forEach(a=>$('z').add(new Option(a,a)));guardians.forEach((g,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=g;b.setAttribute('aria-pressed',i===0);b.onclick=()=>{guardian=i;[...$('guardians').children].forEach((x,j)=>x.setAttribute('aria-pressed',i===j))};$('guardians').append(b)});
-function render(){ $('tag').textContent=card.animal+' · '+card.guardian;$('headline').textContent=(card.name?card.name+' — ':'')+card.title;$('blessing').textContent=card.line;$('result').hidden=false;$('status').textContent='';}
-$('draw').onclick=()=>{let l=lines[Math.floor(Math.random()*lines.length)];card={animal:$('z').value,guardian:guardians[guardian],title:l[0],line:l[1],name:''};render();$('preview').hidden=true;$('result').scrollIntoView({behavior:'smooth',block:'nearest'})};
+const animals=['Rat','Ox','Tiger','Rabbit','Dragon','Snake','Horse','Goat','Monkey','Rooster','Dog','Pig'];
+const guardians=['Zhao Gongming','Guan Yu','Bi Gan'];
+const LIB=[
+['Prosperity','Steady progress','May patience and steady effort bring new opportunities.'],
+['Prosperity','Open doors','May new connections and fresh ideas brighten your path.'],
+['Prosperity','Golden harvest','May the work you planted quietly come back as a generous harvest.'],
+['Prosperity','Smooth sailing','May your plans move forward without headwinds this season.'],
+['Prosperity','Rising fortune','May small wins stack up into something you are proud of.'],
+['Prosperity','Full granary','May your home and table always have more than enough.'],
+['Health','Strong roots','May rest and good food keep your energy deep and steady.'],
+['Health','Clear mornings','May you wake up light, clear-headed, and ready.'],
+['Health','Gentle balance','May work and rest find their rhythm in your days.'],
+['Health','Long spring','May you enjoy many healthy seasons with people you love.'],
+['Health','Calm breath','May slow breaths carry you through busy days.'],
+['Health','Bright eyes','May you notice the small good things first.'],
+['Family','Warm home','May your home be filled with warmth and good company.'],
+['Family','A generous heart','May kindness return to you in unexpected ways.'],
+['Family','Reunion joy','May distance shrink and shared meals multiply.'],
+['Family','Safe travels','May everyone you love arrive home safely.'],
+['Family','Laughter indoors','May your rooms echo with easy laughter.'],
+['Family','Old friends','May an old friend bring good news soon.'],
+['Career','Clear vision','May you find clarity and confidence in your next chapter.'],
+['Career','Creative spark','May inspiration help you build something meaningful.'],
+['Career','Good timing','May you meet the right chance at the right moment.'],
+['Career','Trusted name','May your good work speak for you in every room.'],
+['Career','Bold first step','May courage arrive exactly when you need it.'],
+['Career','Helpful mentor','May the right teacher cross your path.'],
+['Luck','Lucky encounter','May a pleasant surprise find you this week.'],
+['Luck','Red envelope','May unexpected generosity come your way — and from you.'],
+['Luck','Smooth road','May every queue be short and every light be green.'],
+['Luck','Found treasure','May you rediscover something valuable you already own.'],
+['Luck','Good weather','May the weather cooperate with your plans.'],
+['Luck','Second chance','May a door you thought closed open again.'],
+['Peace','Quiet mind','May worries shrink to their true size.'],
+['Peace','Letting go','May you release what no longer serves you.'],
+['Peace','Grateful heart','May gratitude turn enough into abundance.'],
+['Peace','Slow evening','May your evenings be unhurried and kind.'],
+['Peace','Forgiving season','May old knots loosen, starting with your own.'],
+['Peace','Simple joys','May tea, sunlight, and a short walk be plenty.']];
+const $=id=>document.getElementById(id);let guardian=0,card=null,bag=[];
+const SKEY='gow_stats_v1';let stats={visits:0,draws:0,saves:0,shares:0,previews:0,intents:0};
+try{Object.assign(stats,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+function bump(k){stats[k]=(stats[k]||0)+1;try{localStorage.setItem(SKEY,JSON.stringify(stats))}catch(e){}renderStats()}
+function renderStats(){$('stats').innerHTML=['visits','draws','saves','shares','previews','intents'].map(k=>'<span>'+k+' <b>'+(stats[k]||0)+'</b></span>').join('')}
+bump('visits');
+animals.forEach(a=>$('z').add(new Option(a,a)));
+guardians.forEach((g,i)=>{let b=document.createElement('button');b.className='choice';b.textContent=g;b.setAttribute('aria-pressed',i===0);
+b.onclick=()=>{guardian=i;[...$('guardians').children].forEach((x,j)=>x.setAttribute('aria-pressed',i===j))};$('guardians').append(b)});
+for(let i=0;i<9;i++){let s=document.createElement('div');s.className='stick';s.style.left=(8+i*11)+'px';
+s.style.height=(104+((i*37)%26))+'px';s.style.transform='rotate('+(-14+i*3.5)+'deg)';s.style.animationDelay=(i*23)+'ms';$('sticks').append(s)}
+function nextBlessing(){if(!bag.length){bag=LIB.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}return LIB[bag.pop()]}
+function render(){$('tag').textContent=card.animal+' · '+card.guardian+' · '+card.theme;
+$('headline').textContent=(card.name?card.name+' — ':'')+card.title;$('blessing').textContent=card.line;
+$('result').hidden=false;$('status').textContent=''}
+let audioCtx=null;
+function rattle(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+for(let i=0;i<14;i++){let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';
+o.frequency.value=900+Math.random()*700;g.gain.setValueAtTime(.05,audioCtx.currentTime+i*.09);
+g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+i*.09+.05);
+o.connect(g).connect(audioCtx.destination);o.start(audioCtx.currentTime+i*.09);o.stop(audioCtx.currentTime+i*.09+.06)}}catch(e){}}
+let shaking=false;
+function draw(){if(shaking)return;shaking=true;const stage=$('stage');
+$('draw').disabled=true;$('result').hidden=true;stage.classList.remove('flying');stage.classList.add('shaking');
+$('shakemsg').textContent='Shaking the sticks…';rattle();if(navigator.vibrate)navigator.vibrate([60,40,60,40,120]);
+setTimeout(()=>{stage.classList.remove('shaking');stage.classList.add('flying');$('shakemsg').textContent='One stick jumps out!';
+setTimeout(()=>{let b=nextBlessing();card={animal:$('z').value,guardian:guardians[guardian],theme:b[0],title:b[1],line:b[2],name:''};
+render();$('preview').hidden=true;bump('draws');$('shakemsg').textContent='Your blessing stick: '+b[1];
+$('result').scrollIntoView({behavior:'smooth',block:'nearest'});$('draw').disabled=false;shaking=false},1050)},1400)}
+$('draw').onclick=draw;$('again').onclick=draw;
 function cardText(){return $('headline').textContent+'\n'+$('tag').textContent+'\n'+card.line+'\nChinese Fortune · Cultural entertainment'}
-function wrap(ctx,t,x,y,w,lh){let line='';for(let word of t.split(' ')){let n=line?line+' '+word:word;if(ctx.measureText(n).width>w&&line){ctx.fillText(line,x,y);y+=lh;line=word}else line=n}ctx.fillText(line,x,y);return y+lh}
-function canvas(){let c=document.createElement('canvas');c.width=1080;c.height=1350;let x=c.getContext('2d');let g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#922820');g.addColorStop(1,'#42131b');x.fillStyle=g;x.fillRect(0,0,1080,1350);x.strokeStyle='#f4c36d';x.lineWidth=8;x.strokeRect(42,42,996,1266);x.textAlign='center';x.fillStyle='#ffdb91';x.font='bold 140px serif';x.fillText('福',540,260);x.font='bold 62px Georgia';x.fillText('God of Wealth',540,370);x.font='32px sans-serif';wrap(x,$('tag').textContent,540,460,880,48);x.font='bold 58px Georgia';let y=wrap(x,$('headline').textContent,540,600,870,70);x.font='40px sans-serif';wrap(x,card.line,540,y+60,820,58);x.font='26px sans-serif';x.fillText('Chinese Fortune · Cultural entertainment',540,1210);return c}
-$('save').onclick=()=>{let a=document.createElement('a');a.download='fortune-card.png';a.href=canvas().toDataURL('image/png');a.click();$('status').textContent='Card image prepared.'};$('share').onclick=async()=>{try{let blob=await new Promise(r=>canvas().toBlob(r,'image/png'));let file=new File([blob],'fortune-card.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'My fortune card'})}else if(navigator.share){await navigator.share({text:cardText()})}else if(navigator.clipboard){await navigator.clipboard.writeText(cardText());$('status').textContent='Card text copied.'}else{$('status').textContent='Sharing unavailable here. Save the card instead.'}}catch(e){$('status').textContent='Sharing cancelled or unavailable.'}};
-$('premium').onclick=()=>{$('preview').hidden=!$('preview').hidden};$('personal').onclick=()=>{card.name=$('name').value.trim();render();$('status').textContent='Personalized preview generated.'};
+function wrap(ctx,t,x,y,w,lh){let line='';for(let word of t.split(' ')){let n=line?line+' '+word:word;
+if(ctx.measureText(n).width>w&&line){ctx.fillText(line,x,y);y+=lh;line=word}else line=n}ctx.fillText(line,x,y);return y+lh}
+function canvas(){let c=document.createElement('canvas');c.width=1080;c.height=1350;let x=c.getContext('2d');
+let g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#922820');g.addColorStop(1,'#42131b');
+x.fillStyle=g;x.fillRect(0,0,1080,1350);x.strokeStyle='#f4c36d';x.lineWidth=8;x.strokeRect(42,42,996,1266);
+x.textAlign='center';x.fillStyle='#ffdb91';x.font='bold 140px serif';x.fillText('福',540,260);
+x.font='bold 62px Georgia';x.fillText('God of Wealth',540,370);x.font='32px sans-serif';
+wrap(x,$('tag').textContent,540,460,880,48);x.font='bold 58px Georgia';
+let y=wrap(x,$('headline').textContent,540,600,870,70);x.font='40px sans-serif';
+wrap(x,card.line,540,y+60,820,58);x.font='26px sans-serif';
+x.fillText('Chinese Fortune · Cultural entertainment',540,1210);return c}
+$('save').onclick=()=>{let a=document.createElement('a');a.download='fortune-card.png';a.href=canvas().toDataURL('image/png');a.click();bump('saves');$('status').textContent='Card image prepared.'};
+$('share').onclick=async()=>{try{let blob=await new Promise(r=>canvas().toBlob(r,'image/png'));
+let file=new File([blob],'fortune-card.png',{type:'image/png'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'My fortune card'})}
+else if(navigator.share){await navigator.share({text:cardText()})}
+else if(navigator.clipboard){await navigator.clipboard.writeText(cardText());$('status').textContent='Card text copied.'}
+else{$('status').textContent='Sharing unavailable here. Save the card instead.'}bump('shares')}catch(e){$('status').textContent='Sharing cancelled or unavailable.'}};
+$('premium').onclick=()=>{$('preview').hidden=!$('preview').hidden};
+$('personal').onclick=()=>{card.name=$('name').value.trim();render();bump('previews');$('status').textContent='Personalized free preview generated.'};
+$('intent').onclick=()=>{bump('intents');try{let list=JSON.parse(localStorage.getItem('gow_intents')||'[]');
+list.push({email:$('email').value.trim(),at:new Date().toISOString()});localStorage.setItem('gow_intents',JSON.stringify(list))}catch(e){}
+$('intentstatus').textContent='Thanks! Interest registered on this device ('+stats.intents+' total here). No payment taken.'};
+$('intentmail').onclick=()=>{bump('intents');location.href='mailto:hiblueskysky@gmail.com?subject='
++encodeURIComponent('God of Wealth premium card interest')+'&body='
++encodeURIComponent('I am interested in a premium personalized blessing card. (Free interest registration, no payment.)')};
 </script></html>
